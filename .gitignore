@@ -1,0 +1,10 @@
+# Python-specific ignored files
+venv/
+__pycache__/
+*.pyc
+
+# Local environment variables
+.env
+
+# Pyvis generated graphs
+static/

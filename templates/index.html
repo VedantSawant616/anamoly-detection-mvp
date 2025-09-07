@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Detection Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background: #f4f7f9; color: #333; }
+        h1 { color: #2c3e50; text-align: center; margin-bottom: 5px; }
+        p.subtitle { text-align: center; color: #7f8c8d; font-size: 1.1em; margin-bottom: 20px; }
+        form { text-align: center; margin-bottom: 30px; }
+        input[type="text"] { padding: 12px; margin: 5px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; width: 250px; }
+        button { padding: 12px 25px; font-size: 16px; background-color: #3498db; color: white; border: none; border-radius: 6px; cursor: pointer; transition: background-color 0.3s ease; }
+        button:hover { background-color: #2980b9; }
+        .result-box { background: #fff; border-radius: 12px; padding: 30px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); max-width: 700px; margin: 0 auto; text-align: left; }
+        .risk-score { font-size: 2em; font-weight: bold; margin: 0; }
+        .risk-low { color: #27ae60; }
+        .risk-medium { color: #f39c12; }
+        .risk-high { color: #c0392b; }
+        h3 { margin-top: 20px; color: #34495e; border-bottom: 2px solid #ecf0f1; padding-bottom: 5px; }
+        ul { list-style-type: ' '; padding-left: 20px; margin-top: 10px; }
+        li { margin-bottom: 8px; font-size: 1.1em; }
+        .graph-link { display: block; text-align: center; margin-top: 20px; font-size: 1.1em; }
+    </style>
+</head>
+<body>
+    <h1>Fraud Detection Dashboard</h1>
+    <p class="subtitle">Enter a transaction ID to analyze risk in real-time.</p>
+    
+    <form method="POST">
+        <label for="transaction_id">Transaction ID:</label>
+        <input type="text" id="transaction_id" name="transaction_id" placeholder="e.g., TXN_13" required>
+        <button type="submit">Analyze</button>
+    </form>
+
+    {% if risk_result %}
+        <div class="result-box">
+            <h2>Analysis Result for {{ transaction_id }}</h2>
+            <p class="risk-score 
+                {% if risk_result.status == 'High Risk' %}risk-high
+                {% elif risk_result.status == 'Medium Risk' %}risk-medium
+                {% else %}risk-low{% endif %}">
+                Status: {{ risk_result.status }} (Score: {{ risk_result.score }})
+            </p>
+
+            {% if risk_result.reasons %}
+                <h3>Reasons for Flagging:</h3>
+                <ul>
+                    {% for reason in risk_result.reasons %}
+                        <li>{{ reason }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <div class="graph-link">
+                <a href="{{ url_for('graph', transaction_id=transaction_id) }}" target="_blank">
+                     View Fraud Network Graph
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+</body>
+</html>
